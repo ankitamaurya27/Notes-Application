@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Notes App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+
+        input {
+            padding: 8px;
+            width: 250px;
+        }
+
+        button {
+            padding: 8px 12px;
+        }
+
+        #notes {
+            margin-top: 20px;
+            background: #f8f8e8;
+            padding: 15px;
+            width: 350px;
+        }
+
+        li {
+            margin: 10px 0;
+        }
+
+        .delete {
+            color: red;
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+    </style>
+</head>
+<body>
+
+    <input type="text" id="note" placeholder="Enter note">
+    <button onclick="saveNote()">Add Note</button>
+
+    <h2>Notes</h2>
+
+    <div id="notes">
+        <ul id="notesList"></ul>
+    </div>
+
+    <script>
+        async function saveNote() {
+            const note = document.getElementById("note").value;
+
+            await fetch("/add_note", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({note: note})
+            });
+
+            document.getElementById("note").value = "";
+            loadNotes();
+        }
+
+        async function loadNotes() {
+            const response = await fetch("/get_notes");
+            const notes = await response.json();
+
+            let html = "";
+
+            notes.forEach(note => {
+                html += `<li>${note[1]}</li>`;
+            });
+
+            document.getElementById("notesList").innerHTML = html;
+        }
+
+        loadNotes();
+    </script>
+
+</body>
+</html>
